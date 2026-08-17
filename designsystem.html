@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relay — Design System</title>
+<style>
+
+/* ==========================================================================
+   TOKENS — inspired by the UniFi Network console (topology / infrastructure)
+   ========================================================================== */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --surface-page:      #ffffff;
+  --surface-1:         #ffffff;
+  --surface-2:         #f7f8fa;
+  --surface-3:         #f0f2f4;
+  --surface-inverse:   #14162a;
+  --surface-inverse-2: #1d2036;
+  --surface-overlay:   rgba(11, 12, 20, 0.48);
+
+  --border-subtle:     #edeff2;
+  --border-default:    #e2e5e9;
+  --border-strong:     #c7cbd1;
+  --border-focus:      #006fff;
+
+  --text-primary:       rgba(11, 13, 20, 0.92);
+  --text-secondary:     #50565e;
+  --text-muted:         #808893;
+  --text-disabled:      #b3b8c0;
+  --text-on-brand:      #ffffff;
+  --text-on-inverse:    #ffffff;
+  --text-on-inverse-muted: #9297ab;
+  --text-link:          #006fff;
+
+  --brand-50:  #eaf2ff;
+  --brand-100: #d6e6ff;
+  --brand-200: #adccff;
+  --brand-300: #7eadff;
+  --brand-400: #3f8aff;
+  --brand-500: #006fff;
+  --brand-600: #0059d6;
+  --brand-700: #0046ac;
+  --brand-800: #063781;
+  --brand-900: #0b2c60;
+
+  --status-good:        #0ca30c;
+  --status-good-bg:      #e9f9ea;
+  --status-good-text:    #1a7f2e;
+  --status-warning:      #fab219;
+  --status-warning-bg:   #fef3dc;
+  --status-warning-text: #8a5a00;
+  --status-serious:      #ec835a;
+  --status-serious-bg:   #fdeae2;
+  --status-serious-text: #a1441c;
+  --status-critical:     #d03b3b;
+  --status-critical-bg:  #fce7e7;
+  --status-critical-text:#a11f1f;
+  --status-neutral:      #808893;
+  --status-neutral-bg:   #eef0f2;
+
+  --chart-1: #006fff; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
+  --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #4a3aa7; --chart-8: #e34948;
+
+  --seq-100: #cde2fb; --seq-200: #9ec5f4; --seq-300: #6da7ec; --seq-400: #3987e5;
+  --seq-500: #006fff; --seq-600: #0059d6; --seq-700: #0046ac;
+
+  --div-cold-2: #9ec5f4; --div-cold-1: #3987e5; --div-mid: #eef0f2;
+  --div-warm-1: #ec8a6b; --div-warm-2: #d03b3b;
+
+  --shadow-xs: 0 1px 2px rgba(16,18,30,.06);
+  --shadow-sm: 0 1px 3px rgba(16,18,30,.08), 0 1px 2px rgba(16,18,30,.04);
+  --shadow-md: 0 4px 12px rgba(16,18,30,.10), 0 2px 4px rgba(16,18,30,.06);
+  --shadow-lg: 0 12px 32px rgba(16,18,30,.14), 0 4px 10px rgba(16,18,30,.06);
+  --shadow-focus-ring: 0 0 0 3px rgba(0,111,255,.25);
+  --hero-glow: rgba(0,111,255,.10);
+
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-7: 32px; --space-8: 40px; --space-9: 48px; --space-10: 64px;
+
+  --font-ui: "Inter", "UI Sans", -apple-system, "Segoe UI", Lato, Arial, sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --text-2xs: 11px; --text-xs: 12px; --text-sm: 13px; --text-md: 14px; --text-lg: 16px;
+  --text-xl: 18px; --text-2xl: 22px; --text-3xl: 28px; --text-4xl: 36px;
+
+  --leading-tight: 1.2; --leading-normal: 1.45; --leading-relaxed: 1.6;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+
+  --ease-standard: cubic-bezier(.2,0,0,1);
+  --duration-fast: 120ms; --duration-base: 180ms; --duration-slow: 280ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #0d0e1a; --surface-1: #14162a; --surface-2: #1a1c33; --surface-3: #22243d;
+  --surface-inverse: #0a0b14; --surface-inverse-2: #14162a;
+  --border-subtle: #23253d; --border-default: #2b2e4a; --border-strong: #3c4066;
+  --text-primary: #f3f4f8; --text-secondary: #b7bacb; --text-muted: #7d81a0; --text-disabled: #4d5170;
+  --text-link: #4c9bff;
+  --brand-500: #3f8aff;
+  --status-good-bg:#0f2a17; --status-warning-bg:#332405; --status-serious-bg:#331b10; --status-critical-bg:#331213;
+  --seq-500:#3f8aff;
+  --shadow-md: 0 4px 16px rgba(0,0,0,.4);
+  --hero-glow: rgba(63,138,255,.16);
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--surface-page);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4,p,ul,ol { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+a { color: var(--text-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+::selection { background: var(--brand-200); }
+
+.wrap { display: flex; min-height: 100vh; }
+
+/* ---- Left TOC nav ---- */
+.toc {
+  width: 240px; flex: none; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--surface-inverse); color: var(--text-on-inverse); padding: var(--space-6) 0 var(--space-8);
+  border-right: 1px solid var(--border-default);
+}
+.toc-brand { display:flex; align-items:center; gap:10px; padding: 0 var(--space-5) var(--space-6); }
+.toc-brand .mark {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--brand-400), var(--brand-600));
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px;
+  box-shadow: var(--shadow-sm);
+}
+.toc-brand .name { font-weight:600; font-size:15px; letter-spacing:.2px; }
+.toc-brand .tag { display:block; font-size:11px; color: var(--text-on-inverse-muted); font-weight:400; }
+.toc-section { padding: var(--space-3) var(--space-5) var(--space-1); font-size: 11px; font-weight:600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-on-inverse-muted); }
+.toc a.toc-link {
+  display:block; padding: 6px var(--space-5); font-size: 13px; color: #cbcedd; border-left: 2px solid transparent;
+}
+.toc a.toc-link:hover { color:#fff; text-decoration:none; background: var(--surface-inverse-2); }
+.toc a.toc-link.active { color:#fff; border-left-color: var(--brand-400); background: var(--surface-inverse-2); font-weight:500; }
+.toc-theme { margin: var(--space-6) var(--space-5) 0; }
+.toc-theme button {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+  background: var(--surface-inverse-2); border: 1px solid #2c2f4a; color:#fff; border-radius: var(--radius-md);
+  padding: 8px 10px; font-size:12px; cursor:pointer; font-family: var(--font-ui);
+}
+.toc-theme button:hover { background:#242745; }
+
+/* ---- Main content ---- */
+main { flex:1; min-width:0; }
+.section { padding: var(--space-9) var(--space-9); max-width: 1180px; border-bottom: 1px solid var(--border-subtle); }
+.section:last-child { border-bottom:none; }
+.section-head { margin-bottom: var(--space-7); }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color: var(--brand-600); margin-bottom:8px; }
+.section h2 { font-size: var(--text-3xl); font-weight:700; letter-spacing:-.01em; margin-bottom:8px; }
+.section .lede { font-size: var(--text-md); color: var(--text-secondary); max-width: 720px; line-height: var(--leading-relaxed); }
+h3.sub { font-size: var(--text-lg); font-weight:600; margin: var(--space-7) 0 var(--space-4); }
+h3.sub:first-of-type { margin-top:0; }
+.note {
+  font-size:12px; color: var(--text-secondary); background: var(--surface-2); border:1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: 10px 14px; margin-top: var(--space-4); line-height:var(--leading-relaxed);
+}
+.note b { color: var(--text-primary); }
+
+/* ---- Hero ---- */
+.hero { padding: var(--space-10) var(--space-9) var(--space-9); background:
+  radial-gradient(circle at 15% 20%, var(--hero-glow), transparent 45%), var(--surface-page); }
+.hero .eyebrow { }
+.hero h1 { font-size: 44px; font-weight:700; letter-spacing:-.02em; line-height:1.1; max-width:760px; }
+.hero p.lede { font-size:16px; color:var(--text-secondary); max-width:640px; margin-top:14px; line-height:var(--leading-relaxed);}
+.hero-meta { display:flex; gap: var(--space-7); margin-top: var(--space-7); flex-wrap:wrap; }
+.hero-meta div { font-size:12px; color: var(--text-muted); }
+.hero-meta div b { display:block; font-size:13px; color: var(--text-primary); font-weight:600; margin-bottom:2px; }
+
+/* ---- Grids ---- */
+.grid { display:grid; gap: var(--space-4); }
+.grid.cols-2 { grid-template-columns: repeat(2,1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3,1fr); }
+.grid.cols-4 { grid-template-columns: repeat(4,1fr); }
+.grid.cols-6 { grid-template-columns: repeat(6,1fr); }
+.grid.cols-8 { grid-template-columns: repeat(8,1fr); }
+@media (max-width: 900px){ .grid.cols-3,.grid.cols-4,.grid.cols-6,.grid.cols-8 { grid-template-columns: repeat(2,1fr);} }
+
+/* ---- Swatch ---- */
+.swatch { border:1px solid var(--border-default); border-radius: var(--radius-md); overflow:hidden; cursor:pointer;
+  background: var(--surface-1); transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast); }
+.swatch:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.swatch .fill { height:64px; }
+.swatch .meta { padding: 8px 10px; }
+.swatch .meta .label { font-size:12px; font-weight:600; }
+.swatch .meta .hex { font-size:11px; color: var(--text-muted); font-family: var(--font-mono); }
+.swatch .meta .copied { font-size:11px; color: var(--status-good-text); font-weight:600; }
+
+/* ---- Ramp strip ---- */
+.ramp { display:flex; border-radius: var(--radius-md); overflow:hidden; border:1px solid var(--border-default); }
+.ramp .step { flex:1; height:56px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px;
+  font-size:10px; font-family: var(--font-mono); color: rgba(0,0,0,.55); cursor:pointer; }
+.ramp .step.on-dark { color: rgba(255,255,255,.85); }
+
+/* ---- Type specimen ---- */
+.type-row { display:flex; align-items:baseline; gap: var(--space-5); padding: var(--space-4) 0; border-bottom:1px solid var(--border-subtle); }
+.type-row:last-child { border-bottom:none; }
+.type-row .tag { width:150px; flex:none; font-size:12px; color: var(--text-muted); font-family: var(--font-mono); }
+.type-row .sample { color: var(--text-primary); }
+
+/* ---- Buttons ---- */
+.btn { font-family: var(--font-ui); font-size:13px; font-weight:600; border-radius: var(--radius-sm); border:1px solid transparent;
+  padding: 8px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition: all var(--duration-fast) var(--ease-standard); }
+.btn:focus-visible { outline:none; box-shadow: var(--shadow-focus-ring); }
+.btn-primary { background: var(--brand-500); color:#fff; }
+.btn-primary:hover { background: var(--brand-600); }
+.btn-secondary { background: var(--surface-1); color: var(--text-primary); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--surface-3); }
+.btn-ghost { background: transparent; color: var(--brand-600); border-color: transparent; }
+.btn-ghost:hover { background: var(--brand-50); }
+.btn-danger { background: var(--status-critical); color:#fff; }
+.btn-danger:hover { background: var(--status-critical-text); }
+.btn-sm { font-size:12px; padding:5px 10px; }
+.btn-lg { font-size:14px; padding:11px 18px; }
+.btn[disabled] { opacity:.45; cursor:not-allowed; }
+.btn-icon { width:32px; height:32px; padding:0; justify-content:center; }
+.row { display:flex; align-items:center; gap: var(--space-3); flex-wrap:wrap; }
+
+/* ---- Inputs ---- */
+.field { display:flex; flex-direction:column; gap:6px; max-width:280px; }
+.field label { font-size:12px; font-weight:600; color: var(--text-secondary); }
+.input, select.input {
+  font-family: var(--font-ui); font-size:13px; padding: 8px 10px; border-radius: var(--radius-sm);
+  border:1px solid var(--border-default); background: var(--surface-1); color: var(--text-primary); width:100%;
+}
+.input:focus { outline:none; border-color: var(--border-focus); box-shadow: var(--shadow-focus-ring); }
+.input::placeholder { color: var(--text-disabled); }
+.search { position:relative; }
+.search svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:.45; }
+.search input { padding-left:32px; }
+
+/* ---- Switch / checkbox ---- */
+.switch { position:relative; width:36px; height:20px; flex:none; }
+.switch input { opacity:0; width:0; height:0; position:absolute; }
+.switch .track { position:absolute; inset:0; background: var(--border-strong); border-radius: var(--radius-full); transition: background var(--duration-base); }
+.switch .thumb { position:absolute; top:2px; left:2px; width:16px; height:16px; background:#fff; border-radius:50%;
+  box-shadow: var(--shadow-xs); transition: transform var(--duration-base) var(--ease-standard); }
+.switch input:checked + .track { background: var(--brand-500); }
+.switch input:checked + .track .thumb { transform: translateX(16px); }
+.switch input:focus-visible + .track { box-shadow: var(--shadow-focus-ring); }
+
+.check { width:16px; height:16px; border-radius:4px; border:1.5px solid var(--border-strong); display:inline-flex;
+  align-items:center; justify-content:center; flex:none; background: var(--surface-1); cursor:pointer; }
+.check.checked { background: var(--brand-500); border-color: var(--brand-500); }
+.check svg { width:11px; height:11px; }
+.field-inline { display:flex; align-items:center; gap:8px; font-size:13px; color: var(--text-primary); }
+
+/* ---- Badges / pills ---- */
+.badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding: 3px 9px;
+  border-radius: var(--radius-full); line-height:1.5; }
+.badge .dot { width:6px; height:6px; border-radius:50%; flex:none; }
+.badge-good { background: var(--status-good-bg); color: var(--status-good-text); }
+.badge-good .dot { background: var(--status-good); }
+.badge-warning { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.badge-warning .dot { background: var(--status-warning); }
+.badge-serious { background: var(--status-serious-bg); color: var(--status-serious-text); }
+.badge-serious .dot { background: var(--status-serious); }
+.badge-critical { background: var(--status-critical-bg); color: var(--status-critical-text); }
+.badge-critical .dot { background: var(--status-critical); }
+.badge-neutral { background: var(--status-neutral-bg); color: var(--text-secondary); }
+.badge-neutral .dot { background: var(--status-neutral); }
+.badge-brand { background: var(--brand-50); color: var(--brand-700); }
+.badge-brand .dot { background: var(--brand-500); }
+.badge-outline { background:transparent; border:1px solid var(--border-strong); color:var(--text-secondary); }
+.count-pill { background: var(--surface-3); color: var(--text-secondary); font-size:11px; font-weight:600;
+  border-radius: var(--radius-full); padding: 1px 7px; }
+
+/* ---- Cards ---- */
+.card { background: var(--surface-1); border:1px solid var(--border-default); border-radius: var(--radius-lg);
+  padding: var(--space-5); }
+.card + .card { margin-top: var(--space-3); }
+.card-title { font-size:13px; font-weight:600; }
+.card-sub { font-size:12px; color: var(--text-muted); }
+
+.stat-card { background: var(--surface-1); border:1px solid var(--border-default); border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5); }
+.stat-card .stat-label { font-size:11px; font-weight:600; color: var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+.stat-card .stat-value { font-size: 26px; font-weight:700; margin-top:6px; letter-spacing:-.01em; }
+.stat-card .stat-delta { font-size:12px; margin-top:6px; font-weight:600; }
+.stat-delta.up { color: var(--status-good-text); }
+.stat-delta.down { color: var(--status-critical-text); }
+
+.entity-card { display:flex; align-items:center; justify-content:space-between; background: var(--surface-1);
+  border:1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); }
+.entity-left { display:flex; align-items:center; gap:12px; }
+.avatar { width:36px; height:36px; border-radius:50%; background: var(--surface-2); border:1px solid var(--border-default);
+  display:flex; align-items:center; justify-content:center; font-size:14px; flex:none; }
+.avatar.brand { background: var(--brand-500); color:#fff; border-color: var(--brand-500); }
+.avatar.good { background: var(--status-good-bg); color: var(--status-good-text); border-color: transparent; }
+.entity-name { font-size:13px; font-weight:600; }
+.entity-sub { font-size:12px; color: var(--text-muted); }
+.entity-right { text-align:right; }
+.entity-right .val { font-size:13px; font-weight:600; }
+.entity-right .val.good { color: var(--status-good-text); }
+.entity-right .lbl { font-size:11px; color: var(--text-muted); }
+
+/* ---- Icon chip (device icon style, from topology view) ---- */
+.icon-chip { width:40px; height:40px; border-radius: var(--radius-md); background: var(--surface-2);
+  border:1px solid var(--border-default); display:flex; align-items:center; justify-content:center; }
+.node { display:flex; flex-direction:column; align-items:center; gap:6px; width:76px; text-align:center; }
+.node .lbl { font-size:11px; color: var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:76px; }
+.node .val { font-size:10px; color: var(--status-good-text); font-family: var(--font-mono); }
+
+/* ---- Alerts / banners ---- */
+.alert { display:flex; gap:10px; padding: 12px 14px; border-radius: var(--radius-md); border:1px solid; font-size:13px; }
+.alert-icon { flex:none; margin-top:1px; }
+.alert-title { font-weight:600; }
+.alert-body { color: var(--text-secondary); font-size:12px; margin-top:2px; }
+.alert-info { background: var(--brand-50); border-color: var(--brand-100); color: var(--brand-800); }
+.alert-good { background: var(--status-good-bg); border-color: #c9ecc7; color: var(--status-good-text); }
+.alert-warning { background: var(--status-warning-bg); border-color: #f7dfa4; color: var(--status-warning-text); }
+.alert-critical { background: var(--status-critical-bg); border-color: #f4c6c6; color: var(--status-critical-text); }
+
+/* ---- Tabs ---- */
+.tabs { display:flex; gap:2px; background: var(--surface-2); padding:3px; border-radius: var(--radius-md); width:max-content; }
+.tab { padding:6px 14px; font-size:12px; font-weight:600; border-radius: var(--radius-sm); color: var(--text-secondary); cursor:pointer; }
+.tab.active { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow-xs); }
+
+/* ---- Table ---- */
+table.dt { width:100%; border-collapse:collapse; font-size:13px; background: var(--surface-1); border:1px solid var(--border-default); border-radius: var(--radius-lg); overflow:hidden; }
+table.dt thead th { text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em;
+  color: var(--text-muted); background: var(--surface-2); padding:10px 14px; border-bottom:1px solid var(--border-default); }
+table.dt tbody td { padding:11px 14px; border-bottom:1px solid var(--border-subtle); color: var(--text-primary); }
+table.dt tbody tr:last-child td { border-bottom:none; }
+table.dt tbody tr:hover { background: var(--surface-2); }
+.status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+/* ---- Progress / health bars ---- */
+.bar-track { height:8px; border-radius: var(--radius-full); background: var(--surface-3); overflow:hidden; }
+.bar-fill { height:100%; border-radius: var(--radius-full); }
+.segmented { display:flex; gap:3px; height:26px; }
+.segmented .seg { flex:1; border-radius:3px; display:flex; align-items:flex-end; justify-content:center; font-size:9px;
+  font-family: var(--font-mono); color: var(--text-secondary); padding-bottom:2px; }
+.gradient-slider { position:relative; height:8px; border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--status-critical) 0%, var(--status-serious) 22%, var(--status-warning) 45%, #a8d98a 70%, var(--status-good) 100%); }
+.gradient-slider .pin { position:absolute; top:50%; width:14px; height:14px; border-radius:50%; background:#fff;
+  border:2px solid var(--status-good); transform: translate(-50%,-50%); box-shadow: var(--shadow-xs); }
+
+/* ---- Nav rail mock ---- */
+.rail-demo { display:flex; border-radius: var(--radius-lg); overflow:hidden; border:1px solid var(--border-default); box-shadow: var(--shadow-sm); }
+.rail { width:52px; background: var(--surface-inverse); display:flex; flex-direction:column; align-items:center; padding:14px 0; gap:18px; }
+.rail .r-icon { width:20px; height:20px; border-radius:5px; background: var(--surface-inverse-2); opacity:.55; }
+.rail .r-icon.active { background: var(--brand-500); opacity:1; }
+.rail-panel { width:220px; background: var(--surface-1); padding:16px; border-right:1px solid var(--border-default); }
+.rail-canvas { flex:1; background: var(--surface-page); padding:16px; min-height:220px; }
+
+/* ---- Chart palette demo bars ---- */
+.mini-bars { display:flex; align-items:flex-end; gap:6px; height:90px; }
+.mini-bars .b { width:22px; border-radius: 3px 3px 0 0; }
+
+/* ---- Footer ---- */
+.footer { padding: var(--space-8) var(--space-9); color: var(--text-muted); font-size:12px; }
+
+/* Utility */
+.flex { display:flex; } .items-center{align-items:center;} .justify-between{justify-content:space-between;}
+.gap-2{gap:8px;} .gap-3{gap:12px;} .mt-2{margin-top:8px;} .mt-4{margin-top:16px;} .w-full{width:100%;}
+.dark-surface-demo { background: var(--surface-inverse); border-radius: var(--radius-lg); padding: var(--space-5); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============================== TOC ============================== -->
+  <nav class="toc" id="toc">
+    <div class="toc-brand">
+      <div class="mark">R</div>
+      <div>
+        <div class="name">Relay</div>
+        <span class="tag">Design System</span>
+      </div>
+    </div>
+
+    <div class="toc-section">Foundations</div>
+    <a class="toc-link" href="#colors">Color</a>
+    <a class="toc-link" href="#typography">Typography</a>
+    <a class="toc-link" href="#spacing">Spacing &amp; Radius</a>
+    <a class="toc-link" href="#elevation">Elevation &amp; Motion</a>
+
+    <div class="toc-section">Components</div>
+    <a class="toc-link" href="#buttons">Buttons</a>
+    <a class="toc-link" href="#inputs">Inputs &amp; Controls</a>
+    <a class="toc-link" href="#badges">Badges &amp; Status</a>
+    <a class="toc-link" href="#cards">Cards</a>
+    <a class="toc-link" href="#navigation">Navigation</a>
+    <a class="toc-link" href="#tables">Tables</a>
+    <a class="toc-link" href="#progress">Progress &amp; Health</a>
+    <a class="toc-link" href="#alerts">Alerts</a>
+
+    <div class="toc-section">Data Visualization</div>
+    <a class="toc-link" href="#dataviz">Chart Color System</a>
+
+    <div class="toc-section">Applied</div>
+    <a class="toc-link" href="#pattern">Dashboard Pattern</a>
+
+    <div class="toc-theme">
+      <button id="themeToggle">🌙 &nbsp;Toggle dark surface</button>
+    </div>
+  </nav>
+
+  <!-- ============================== MAIN ============================== -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">Design System · v1.0</div>
+      <h1>Relay — a design system for dense, live network dashboards.</h1>
+      <p class="lede">Reverse-engineered from the UniFi Network console (topology map, infrastructure view, port tables, live throughput charts) and rebuilt as a documented, reusable token set + component library for a new dashboard.</p>
+      <div class="hero-meta">
+        <div><b>Typeface</b>Inter, system sans fallback</div>
+        <div><b>Base unit</b>4px grid, 13px body text</div>
+        <div><b>Primary</b><span class="mono">#006FFF</span></div>
+        <div><b>Source</b>UniFi Network — Topology / Infrastructure / Stats</div>
+      </div>
+    </section>
+
+    <!-- ============================== COLOR ============================== -->
+    <section class="section" id="colors">
+      <div class="section-head">
+        <div class="eyebrow">Foundations</div>
+        <h2>Color</h2>
+        <p class="lede">Every hue traces back to a sampled value from the source dashboard — the brand blue was read directly off its toggle/link color (<span class="mono">rgb(0,111,255)</span>), and the neutral scale off its card borders, panel fills and label text. Click any swatch to copy its hex.</p>
+      </div>
+
+      <h3 class="sub">Brand</h3>
+      <div class="grid cols-8" id="brandSwatches"></div>
+      <p class="note">Brand blue is used for primary actions, links, active nav state, and slot&nbsp;1 of the categorical chart palette below — never for status meaning (that's reserved, see Badges &amp; Status).</p>
+
+      <h3 class="sub">Neutrals &amp; surfaces</h3>
+      <div class="grid cols-6" id="neutralSwatches"></div>
+
+      <h3 class="sub">Status (fixed — never reused as a chart series color)</h3>
+      <div class="grid cols-4" id="statusSwatches"></div>
+      <p class="note"><b>Why fixed:</b> if "good/warning/serious/critical" ever doubled as chart series 3 and 4, a user filtering a legend could accidentally recolor a healthy device to look like an alert. Status colors always ship with an icon or dot + label, never color alone — see the Badges section.</p>
+    </section>
+
+    <!-- ============================== TYPOGRAPHY ============================== -->
+    <section class="section" id="typography">
+      <div class="section-head">
+        <div class="eyebrow">Foundations</div>
+        <h2>Typography</h2>
+        <p class="lede">The source console runs almost entirely on 13px UI text — dense, technical, high information-per-pixel. Relay keeps that same restraint: one family, a tight scale, weight does most of the hierarchy work rather than size.</p>
+      </div>
+      <div id="typeSpecimen"></div>
+      <div class="note"><b>Numeric alignment:</b> use <span class="mono">font-variant-numeric: tabular-nums</span> for table cells, port speeds, IP addresses and any column of numbers that must line up vertically. Large standalone numbers (a stat-card value) stay proportional.</div>
+    </section>
+
+    <!-- ============================== SPACING ============================== -->
+    <section class="section" id="spacing">
+      <div class="section-head">
+        <div class="eyebrow">Foundations</div>
+        <h2>Spacing &amp; Radius</h2>
+        <p class="lede">A 4px base grid, matching the tight gutters between filter rows and device chips in the source topology view. Radius scales from a crisp 4px on controls to a soft 16px on the largest containers.</p>
+      </div>
+      <h3 class="sub">Spacing scale</h3>
+      <div id="spacingScale"></div>
+      <h3 class="sub" style="margin-top:40px">Radius scale</h3>
+      <div class="grid cols-6" id="radiusScale"></div>
+    </section>
+
+    <!-- ============================== ELEVATION ============================== -->
+    <section class="section" id="elevation">
+      <div class="section-head">
+        <div class="eyebrow">Foundations</div>
+        <h2>Elevation &amp; Motion</h2>
+        <p class="lede">The source UI is almost flat — a 1px border does most of the separation, with shadow reserved for floating/overlay elements. Relay follows the same discipline: shadow means "temporary or interactive," not "important."</p>
+      </div>
+      <div class="grid cols-4" id="shadowScale"></div>
+      <div class="note mt-4"><b>Motion:</b> <span class="mono">120ms</span> for hover/press feedback, <span class="mono">180ms</span> for toggles and expand/collapse, <span class="mono">280ms</span> for panel transitions — all on <span class="mono">cubic-bezier(0.2,0,0,1)</span>, a standard "ease-out" that matches the snappy, no-bounce feel of the source toggles.</div>
+    </section>
+
+    <!-- ============================== BUTTONS ============================== -->
+    <section class="section" id="buttons">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Buttons</h2>
+        <p class="lede">Mirrors the source's outlined secondary buttons ("ISP Speed Test", "WiFi Doctor") and solid primary actions.</p>
+      </div>
+      <div class="row"><button class="btn btn-primary">Save changes</button>
+        <button class="btn btn-secondary">🛰️ Run Speed Test</button>
+        <button class="btn btn-ghost">View details</button>
+        <button class="btn btn-danger">Remove device</button>
+        <button class="btn btn-secondary" disabled>Disabled</button>
+      </div>
+      <div class="row mt-4">
+        <button class="btn btn-primary btn-sm">Small</button>
+        <button class="btn btn-primary">Default</button>
+        <button class="btn btn-primary btn-lg">Large</button>
+        <button class="btn btn-secondary btn-icon" title="Refresh">⟳</button>
+        <button class="btn btn-secondary btn-icon" title="Settings">⚙</button>
+      </div>
+    </section>
+
+    <!-- ============================== INPUTS ============================== -->
+    <section class="section" id="inputs">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Inputs &amp; Controls</h2>
+        <p class="lede">Toggle switches drive nearly every filter row in the source app — Relay keeps the same 36×20 pill, brand-blue when on.</p>
+      </div>
+      <div class="grid cols-3">
+        <div class="field"><label>Network name</label><input class="input" placeholder="e.g. dave" /></div>
+        <div class="field"><label>Search devices</label>
+          <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input" placeholder="Search…" /></div>
+        </div>
+        <div class="field"><label>Channel width</label>
+          <select class="input"><option>20 MHz</option><option>40 MHz</option><option selected>80 MHz</option><option>160 MHz</option></select>
+        </div>
+      </div>
+      <h3 class="sub">Switches &amp; checkboxes</h3>
+      <div class="row gap-3">
+        <label class="switch"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+        <label class="switch"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <span class="field-inline"><span class="check checked"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span> Client devices</span>
+        <span class="field-inline"><span class="check"></span> Wired</span>
+        <span class="field-inline"><span class="check"></span> 5 GHz WiFi</span>
+      </div>
+      <h3 class="sub">Tabs</h3>
+      <div class="tabs"><div class="tab active">Topology</div><div class="tab">Infrastructure</div><div class="tab">Insights</div></div>
+    </section>
+
+    <!-- ============================== BADGES ============================== -->
+    <section class="section" id="badges">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Badges &amp; Status</h2>
+        <p class="lede">Every status pill pairs a dot (or icon) with a text label — color is reinforcement, never the sole signal, matching the "Association 100% / Authentication 100%" pills in the source connectivity panel.</p>
+      </div>
+      <div class="row">
+        <span class="badge badge-good"><span class="dot"></span>Online</span>
+        <span class="badge badge-warning"><span class="dot"></span>Degraded</span>
+        <span class="badge badge-serious"><span class="dot"></span>High latency</span>
+        <span class="badge badge-critical"><span class="dot"></span>Offline</span>
+        <span class="badge badge-neutral"><span class="dot"></span>Unknown</span>
+        <span class="badge badge-brand"><span class="dot"></span>New</span>
+        <span class="badge badge-outline">VLAN 105</span>
+        <span class="count-pill">19</span>
+      </div>
+    </section>
+
+    <!-- ============================== CARDS ============================== -->
+    <section class="section" id="cards">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Cards</h2>
+        <p class="lede">Three recurring shapes from the source app: a stat tile, a node/entity row (WAN, gateway), and a plain content card.</p>
+      </div>
+      <h3 class="sub">Stat cards</h3>
+      <div class="grid cols-4">
+        <div class="stat-card"><div class="stat-label">Uptime</div><div class="stat-value">3d 6h</div><div class="stat-delta up">↑ stable</div></div>
+        <div class="stat-card"><div class="stat-label">Monthly usage</div><div class="stat-value">110 GB</div><div class="stat-delta up">↑ 4.2% vs last mo.</div></div>
+        <div class="stat-card"><div class="stat-label">Throughput ↓</div><div class="stat-value">801 Kbps</div><div class="stat-delta down">↓ 12%</div></div>
+        <div class="stat-card"><div class="stat-label">Connected clients</div><div class="stat-value">19</div><div class="stat-delta up">↑ 2 today</div></div>
+      </div>
+      <h3 class="sub">Entity / node rows</h3>
+      <div class="entity-card">
+        <div class="entity-left"><div class="avatar brand">◎</div><div><div class="entity-name">Zen Internet</div><div class="entity-sub">WAN1 · 192.168.1.5</div></div></div>
+        <div class="entity-right"><div class="val good">100%</div><div class="lbl">uptime</div></div>
+      </div>
+      <div class="entity-card" style="margin-top:10px">
+        <div class="entity-left"><div class="avatar good">⌂</div><div><div class="entity-name">dave — UCG Ultra</div><div class="entity-sub">Gateway · 5.5.19</div></div></div>
+        <div class="entity-right"><div class="val">29.5% <span style="opacity:.5">CPU</span></div><div class="lbl">48.5% mem</div></div>
+      </div>
+      <h3 class="sub">Content card</h3>
+      <div class="card" style="max-width:420px">
+        <div class="card-title">CyberSecure Enhanced</div>
+        <div class="card-sub mt-2">Up to 70K signatures updated in real time · 100+ content filters</div>
+        <button class="btn btn-primary btn-sm mt-4">Activate</button>
+      </div>
+    </section>
+
+    <!-- ============================== NAVIGATION ============================== -->
+    <section class="section" id="navigation">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Navigation</h2>
+        <p class="lede">A dark, icon-only 52px rail (the source app's leftmost strip) plus a light filter panel — the same two-tone split as the original console.</p>
+      </div>
+      <div class="rail-demo">
+        <div class="rail">
+          <div class="r-icon active"></div><div class="r-icon"></div><div class="r-icon"></div><div class="r-icon"></div><div class="r-icon"></div><div class="r-icon"></div>
+        </div>
+        <div class="rail-panel">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">Device status</div>
+          <div class="field-inline mt-2"><span class="check checked"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span> Online (4)</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 10px">VLANs</div>
+          <div class="field-inline mt-2"><span class="check"></span> vlan105 [wifi-sq] (11)</div>
+          <div class="field-inline mt-2" style="margin-top:8px"><span class="check"></span> vlan101 [wifi-iot] (4)</div>
+        </div>
+        <div class="rail-canvas">
+          <div style="font-size:12px;color:var(--text-muted)">canvas / map area</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== TABLES ============================== -->
+    <section class="section" id="tables">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Tables</h2>
+        <p class="lede">Dense data tables (port lists, client lists) — 11px uppercase headers on a sunken surface, hairline row dividers, hover wash.</p>
+      </div>
+      <table class="dt">
+        <thead><tr><th></th><th>Port</th><th>Connection</th><th>Speed</th><th>Status</th><th>Native VLAN</th></tr></thead>
+        <tbody>
+          <tr><td><span class="check"></span></td><td>1</td><td style="color:var(--text-muted)">—</td><td>Auto</td><td><span class="badge badge-neutral"><span class="dot"></span>Not connected</span></td><td>vlan1 [default]</td></tr>
+          <tr><td><span class="check checked"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></td><td>4</td><td>plug-frontroom</td><td>GbE</td><td><span class="badge badge-good"><span class="dot"></span>In use</span></td><td>vlan1 [default]</td></tr>
+          <tr><td><span class="check checked"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></td><td>5</td><td>Zen Internet</td><td>GbE</td><td><span class="badge badge-good"><span class="dot"></span>In use</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============================== PROGRESS ============================== -->
+    <section class="section" id="progress">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Progress &amp; Health</h2>
+        <p class="lede">The source console's signature pattern: a red→green segmented bar for "TX retries," and a gradient slider with dropped pins for "AP density." Both read as health-at-a-glance without needing a legend.</p>
+      </div>
+      <h3 class="sub">Simple progress</h3>
+      <div style="max-width:360px"><div class="bar-track"><div class="bar-fill" style="width:64%;background:var(--brand-500)"></div></div></div>
+
+      <h3 class="sub">Segmented health bar</h3>
+      <div class="segmented" style="max-width:640px">
+        <div class="seg" style="background:var(--status-critical-bg);color:var(--status-critical-text)">35%+</div>
+        <div class="seg" style="background:var(--status-serious-bg);color:var(--status-serious-text)">25%</div>
+        <div class="seg" style="background:var(--status-warning-bg);color:var(--status-warning-text)">20%</div>
+        <div class="seg" style="background:#eafbe8;color:var(--status-good-text)">15%</div>
+        <div class="seg" style="background:#d5f5cf;color:var(--status-good-text)">10%</div>
+        <div class="seg" style="background:var(--status-good);color:#fff">5%</div>
+        <div class="seg" style="background:#0a7f0a;color:#fff">0%</div>
+      </div>
+
+      <h3 class="sub">Gradient slider (density / signal)</h3>
+      <div class="gradient-slider" style="max-width:640px">
+        <div class="pin" style="left:34%"></div><div class="pin" style="left:58%"></div><div class="pin" style="left:78%"></div>
+      </div>
+    </section>
+
+    <!-- ============================== ALERTS ============================== -->
+    <section class="section" id="alerts">
+      <div class="section-head">
+        <div class="eyebrow">Components</div>
+        <h2>Alerts</h2>
+        <p class="lede">Same shape as the source's "Upstream NAT detected on WAN1" banner: bold title, muted body, dismiss control.</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="alert alert-info"><div class="alert-icon">ℹ️</div><div><div class="alert-title">Firmware update available</div><div class="alert-body">UniFi OS 5.1.19 is ready to install.</div></div></div>
+        <div class="alert alert-warning"><div class="alert-icon">⚠️</div><div><div class="alert-title">Upstream NAT detected on WAN1</div><div class="alert-body">Some connections may be limited. Learn more.</div></div></div>
+        <div class="alert alert-good"><div class="alert-icon">✅</div><div><div class="alert-title">All systems normal</div><div class="alert-body">WiFi connectivity success rate 100%.</div></div></div>
+        <div class="alert alert-critical"><div class="alert-icon">⛔</div><div><div class="alert-title">Gateway unreachable</div><div class="alert-body">Lost contact with dave for 4 minutes.</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============================== DATAVIZ ============================== -->
+    <section class="section" id="dataviz">
+      <div class="section-head">
+        <div class="eyebrow">Data Visualization</div>
+        <h2>Chart Color System</h2>
+        <p class="lede">Built to the four-job color rule (categorical / sequential / diverging / status) and machine-validated for colorblind-safe separation and contrast — not eyeballed. Slot 1 of the categorical palette is the brand blue read off the source dashboard; the remaining seven hues were chosen and ordered to clear every adjacency check alongside it.</p>
+      </div>
+
+      <h3 class="sub">Categorical (identity) — validated order, do not re-cycle</h3>
+      <div class="mini-bars" id="catBars"></div>
+      <div class="grid cols-8 mt-2" id="catSwatches"></div>
+      <div class="note"><b>Validator result:</b> worst adjacent CVD separation ΔE 9.1 (light) / 8.4 (dark) against an 8.0 target, worst normal-vision pair ΔE 19.6 — all checks pass. Past 3 series in a scatter/bubble/small-multiples context (all-pairs comparison, not just neighbors), fold additional entities into "Other" or facet rather than extending the ramp.</div>
+
+      <h3 class="sub">Sequential (magnitude) — one hue, light → dark</h3>
+      <div class="ramp" id="seqRamp"></div>
+
+      <h3 class="sub">Diverging (polarity) — two poles + neutral midpoint</h3>
+      <div class="ramp" id="divRamp"></div>
+
+      <h3 class="sub">Status (fixed, reserved)</h3>
+      <div class="grid cols-4" id="statusRamp"></div>
+
+      <div class="note mt-4"><b>Rules that don't change per chart:</b> one Y axis, ever (two measures of different scale become two charts or small multiples). Legends are mandatory at 2+ series, direct labels for the top 3–4. Text — values, axis labels, legend text — always uses ink tokens, never the series color itself. Status colors ship with an icon or label, never hue alone.</div>
+    </section>
+
+    <!-- ============================== APPLIED PATTERN ============================== -->
+    <section class="section" id="pattern">
+      <div class="section-head">
+        <div class="eyebrow">Applied</div>
+        <h2>Dashboard Pattern</h2>
+        <p class="lede">The components above, assembled the way the source app assembles them: a status banner, a WAN/gateway summary rail, and a horizontal strip of connected devices.</p>
+      </div>
+
+      <div class="alert alert-warning" style="max-width:640px">
+        <div class="alert-icon">⚠️</div><div><div class="alert-title">Upstream NAT detected on WAN1</div><div class="alert-body">Some connections may be limited. <a href="#">Learn more</a></div></div>
+      </div>
+
+      <div class="grid cols-2 mt-4">
+        <div class="entity-card"><div class="entity-left"><div class="avatar brand">◎</div><div><div class="entity-name">Zen Internet</div><div class="entity-sub">WAN1 · 192.168.1.5</div></div></div><div class="entity-right"><div class="val good">100%</div><div class="lbl">uptime</div></div></div>
+        <div class="entity-card"><div class="entity-left"><div class="avatar good">⌂</div><div><div class="entity-name">dave</div><div class="entity-sub">UCG Ultra · Gateway</div></div></div><div class="entity-right"><div class="val">29.5%</div><div class="lbl">CPU / 48.5% mem</div></div></div>
+      </div>
+
+      <h3 class="sub">Connected devices</h3>
+      <div class="row gap-3" id="deviceStrip" style="flex-wrap:nowrap; overflow-x:auto; padding-bottom:8px;"></div>
+    </section>
+
+    <div class="footer">Relay Design System — derived from the UniFi Network console for internal dashboard use. Tokens live in <span class="mono">tokens.css</span>; swap values there to retheme every component on this page.</div>
+  </main>
+</div>
+
+<script>
+// ---------- helpers ----------
+function copyHex(hex, el){
+  navigator.clipboard?.writeText(hex).catch(()=>{});
+  const orig = el.innerHTML;
+  el.innerHTML = '<span class="copied">Copied ✓</span>';
+  setTimeout(()=>{ el.innerHTML = orig; }, 900);
+}
+function swatch(label, hex, textColor){
+  const div = document.createElement('div');
+  div.className = 'swatch';
+  div.innerHTML = `<div class="fill" style="background:${hex}"></div><div class="meta"><div class="label">${label}</div><div class="hex">${hex}</div></div>`;
+  div.querySelector('.fill').style.color = textColor || '';
+  div.onclick = () => copyHex(hex, div.querySelector('.meta'));
+  return div;
+}
+
+// ---------- Brand ----------
+const brand = [['50','#eaf2ff'],['100','#d6e6ff'],['200','#adccff'],['300','#7eadff'],['400','#3f8aff'],['500','#006fff'],['600','#0059d6'],['700','#0046ac']];
+const bWrap = document.getElementById('brandSwatches');
+brand.forEach(([l,h]) => bWrap.appendChild(swatch('brand-'+l, h)));
+
+// ---------- Neutrals ----------
+const neutrals = [
+  ['surface-page','#ffffff'],['surface-2','#f7f8fa'],['surface-3','#f0f2f4'],
+  ['border-default','#e2e5e9'],['text-secondary','#50565e'],['text-primary','#0b0d14']
+];
+const nWrap = document.getElementById('neutralSwatches');
+neutrals.forEach(([l,h]) => nWrap.appendChild(swatch(l, h)));
+
+// ---------- Status ----------
+const status = [['good','#0ca30c'],['warning','#fab219'],['serious','#ec835a'],['critical','#d03b3b']];
+const sWrap = document.getElementById('statusSwatches');
+status.forEach(([l,h]) => sWrap.appendChild(swatch('status-'+l, h)));
+
+// ---------- Typography specimen ----------
+const type = [
+  ['4xl / 700', 36, 700, 'Network overview'],
+  ['3xl / 700', 28, 700, 'Relay — a design system'],
+  ['2xl / 600', 22, 600, 'Section heading'],
+  ['xl / 600', 18, 600, 'Card title, modal heading'],
+  ['lg / 600', 16, 600, 'Subsection label'],
+  ['md / 500', 14, 500, 'Emphasized body text'],
+  ['sm / 400 (base)', 13, 400, 'Default UI text — labels, table cells, nav'],
+  ['xs / 600', 12, 600, 'Meta text, timestamps, helper copy'],
+  ['2xs / 700 upper', 11, 700, 'EYEBROW / OVERLINE / BADGE TEXT'],
+];
+const tWrap = document.getElementById('typeSpecimen');
+type.forEach(([tag, size, weight, sample]) => {
+  const row = document.createElement('div');
+  row.className = 'type-row';
+  row.innerHTML = `<div class="tag">${tag} · ${size}px</div><div class="sample" style="font-size:${size}px;font-weight:${weight}">${sample}</div>`;
+  tWrap.appendChild(row);
+});
+
+// ---------- Spacing ----------
+const spacing = [4,8,12,16,20,24,32,40,48,64];
+const spWrap = document.getElementById('spacingScale');
+spacing.forEach(px => {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:14px;padding:6px 0';
+  row.innerHTML = `<div style="width:60px;font-size:11px;font-family:var(--font-mono);color:var(--text-muted)">${px}px</div><div style="height:14px;width:${px*2}px;background:var(--brand-200);border-radius:3px"></div>`;
+  spWrap.appendChild(row);
+});
+
+// ---------- Radius ----------
+const radii = [['xs','4px'],['sm','6px'],['md','8px'],['lg','12px'],['xl','16px'],['full','999px']];
+const rWrap = document.getElementById('radiusScale');
+radii.forEach(([name, val]) => {
+  const div = document.createElement('div');
+  div.className = 'swatch';
+  div.style.cursor = 'default';
+  div.innerHTML = `<div class="fill" style="background:var(--surface-2);display:flex;align-items:center;justify-content:center"><div style="width:56px;height:56px;background:var(--brand-500);border-radius:${val}"></div></div><div class="meta"><div class="label">radius-${name}</div><div class="hex">${val}</div></div>`;
+  rWrap.appendChild(div);
+});
+
+// ---------- Shadows ----------
+const shadows = [['xs','var(--shadow-xs)'],['sm','var(--shadow-sm)'],['md','var(--shadow-md)'],['lg','var(--shadow-lg)']];
+const shWrap = document.getElementById('shadowScale');
+shadows.forEach(([name, val]) => {
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--surface-1);border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px';
+  div.innerHTML = `<div style="width:64px;height:64px;background:var(--surface-1);border-radius:10px;box-shadow:${val}"></div><div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono)">shadow-${name}</div>`;
+  shWrap.appendChild(div);
+});
+
+// ---------- Chart palette ----------
+const cat = ['#006fff','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948'];
+const catNames = ['blue (brand)','orange','aqua','yellow','magenta','green','violet','red'];
+const barsWrap = document.getElementById('catBars');
+const heights = [78, 55, 90, 40, 65, 48, 72, 58];
+cat.forEach((h,i) => {
+  const b = document.createElement('div');
+  b.className = 'b';
+  b.style.height = heights[i] + 'px';
+  b.style.background = h;
+  barsWrap.appendChild(b);
+});
+const catWrap = document.getElementById('catSwatches');
+cat.forEach((h,i) => catWrap.appendChild(swatch(catNames[i], h)));
+
+const seq = ['#cde2fb','#9ec5f4','#6da7ec','#3987e5','#006fff','#0059d6','#0046ac'];
+const seqWrap = document.getElementById('seqRamp');
+seq.forEach((h,i) => {
+  const step = document.createElement('div');
+  step.className = 'step' + (i>3 ? ' on-dark':'');
+  step.style.background = h;
+  step.textContent = h;
+  step.onclick = () => navigator.clipboard?.writeText(h);
+  seqWrap.appendChild(step);
+});
+
+const div = ['#9ec5f4','#3987e5','#eef0f2','#ec8a6b','#d03b3b'];
+const divWrap = document.getElementById('divRamp');
+div.forEach((h,i) => {
+  const step = document.createElement('div');
+  step.className = 'step' + (i===1||i===4 ? ' on-dark':'');
+  step.style.background = h;
+  step.textContent = h;
+  step.onclick = () => navigator.clipboard?.writeText(h);
+  divWrap.appendChild(step);
+});
+
+const statusRamp = [['good','#0ca30c'],['warning','#fab219'],['serious','#ec835a'],['critical','#d03b3b']];
+const stRWrap = document.getElementById('statusRamp');
+statusRamp.forEach(([l,h]) => stRWrap.appendChild(swatch('status-'+l, h)));
+
+// ---------- Device strip ----------
+const devices = [
+  ['📶','ap-study','-39 dBm','good'], ['💻','tower 7b:bd','-64 dBm','good'], ['🖥️','sw-study','—','neutral'],
+  ['📱','iPhone a9:af','-46 dBm','good'], ['💡','plug-spare','-64 dBm','good'], ['🖨️','anna\'s mbp','-54 dBm','good'],
+  ['⌚','snug 51:78','-64 dBm','good'], ['📱','Steve\'s iPhone','-46 dBm','good'], ['🔌','NR52E415','-64 dBm','warning']
+];
+const dWrap = document.getElementById('deviceStrip');
+devices.forEach(([icon,name,val,tone]) => {
+  const n = document.createElement('div');
+  n.className = 'node';
+  const ring = tone === 'good' ? 'var(--status-good)' : tone === 'warning' ? 'var(--status-warning)' : 'var(--border-default)';
+  n.innerHTML = `<div class="icon-chip" style="border-color:${ring}">${icon}</div><div class="lbl">${name}</div><div class="val" style="color:${tone==='good'?'var(--status-good-text)':tone==='warning'?'var(--status-warning-text)':'var(--text-muted)'}">${val}</div>`;
+  dWrap.appendChild(n);
+});
+
+// ---------- Scrollspy ----------
+const links = Array.from(document.querySelectorAll('.toc-link'));
+const targets = links.map(l => document.querySelector(l.getAttribute('href')));
+function onScroll(){
+  let idx = 0;
+  const y = window.scrollY + 120;
+  targets.forEach((t,i) => { if (t && t.offsetTop <= y) idx = i; });
+  links.forEach((l,i) => l.classList.toggle('active', i===idx));
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+// ---------- Theme toggle ----------
+const btn = document.getElementById('themeToggle');
+btn.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  btn.innerHTML = isDark ? '🌙 &nbsp;Toggle dark surface' : '☀️ &nbsp;Back to light';
+});
+</script>
+</body>
+</html>
